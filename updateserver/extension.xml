@@ -4,8 +4,31 @@
   Pubblicato via GitHub (raw) e referenziato dal manifest del componente.
   Dichiara la compatibilità con Joomla 5.x e 6.x e il PHP minimo.
   Ogni nuova release aggiunge un blocco <update> con la versione e il download.
+  Dalla 1.3.0 serve Joomla 5.4: il targetplatform la propone solo a Joomla 5.4 e 6.
+  Chi ha un Joomla 5 più vecchio continua a vedere la 1.2.3.
+  Dalla 1.3.0 c'è anche <sha256>: Joomla verifica che il pacchetto scaricato sia quello
+  pubblicato. Il file allegato alla release non va mai sostituito: cambierebbe l'impronta
+  e l'aggiornamento verrebbe rifiutato.
 -->
 <updates>
+    <update>
+        <name>Albo Online</name>
+        <description>Albo Pretorio Online per la PA italiana (Joomla 5.4 e 6)</description>
+        <element>com_alboonline</element>
+        <type>component</type>
+        <version>1.3.0</version>
+        <infourl title="Albo Online">https://github.com/pcrt/albo-pretorio-joomla</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/pcrt/albo-pretorio-joomla/releases/download/v1.3.0/com_alboonline-1.3.0.zip</downloadurl>
+        </downloads>
+        <sha256>cad4aba3dc7c49e24eca2eaecf2301ac1803f18e577832e5b129ee63191a42e0</sha256>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <maintainer>Protocolli Creativi (pcrt)</maintainer>
+        <targetplatform name="joomla" version="(5\.4|6\.[0-9]+)"/>
+        <php_minimum>8.3</php_minimum>
+    </update>
     <update>
         <name>Albo Online</name>
         <description>Albo Pretorio Online per la PA italiana (Joomla 5 e 6)</description>
