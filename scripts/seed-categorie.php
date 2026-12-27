@@ -34,7 +34,7 @@ $db = $container->get(DatabaseInterface::class);
 
 // L'id dell'amministratore NON si cabla: è diverso fra J5 e J6. Lo si chiede al database.
 $adminId = (int) $db->setQuery('SELECT id FROM #__users ORDER BY id ASC LIMIT 1')->loadResult();
-Factory::getApplication()->loadIdentity(Factory::getUser($adminId));
+Factory::getApplication()->loadIdentity(Factory::getContainer()->get(\Joomla\CMS\User\UserFactoryInterface::class)->loadUserById($adminId));
 
 // La factory si prende dal componente avviato: costruirla a mano non le dà il
 // database né il logger che i modelli del core si aspettano.
@@ -43,7 +43,7 @@ $factory = $app->bootComponent('com_categories')->getMVCFactory();
 /** Restituisce l'id della categoria (creandola se manca). */
 function categoria($factory, DatabaseInterface $db, string $titolo, int $parent = 1, int $adminId = 0): int
 {
-    $q = $db->getQuery(true)
+    $q = $db->createQuery()
         ->select('id')
         ->from($db->quoteName('#__categories'))
         ->where($db->quoteName('extension') . ' = ' . $db->quote('com_alboonline'))
@@ -100,17 +100,17 @@ $perTipo = [
 echo "\nAtti:\n";
 
 foreach ($perTipo as $tipo => $catId) {
-    $q = $db->getQuery(true)
+    $q = $db->createQuery()
         ->update($db->quoteName('#__alboonline_atti'))
         ->set($db->quoteName('catid') . ' = ' . (int) $catId)
         ->where($db->quoteName('tipo_atto') . ' = ' . $db->quote($tipo));
     $db->setQuery($q)->execute();
-    echo "  tipo «$tipo» → categoria $catId (" . $db->getAffectedRows() . " atti)\n";
+    echo "  tipo «{$tipo}» → categoria $catId (" . $db->getAffectedRows() . " atti)\n";
 }
 
 // Tutto il resto (tipi non mappati) finisce comunque in una categoria: un atto senza
 // categoria non è ciò che il form produrrebbe (catid è required).
-$q = $db->getQuery(true)
+$q = $db->createQuery()
     ->update($db->quoteName('#__alboonline_atti'))
     ->set($db->quoteName('catid') . ' = ' . (int) $determine)
     ->where($db->quoteName('catid') . ' = 0');

@@ -30,7 +30,7 @@ $app->createExtensionNamespaceMap();
 
 $db      = $c->get(DatabaseInterface::class);
 $adminId = (int) $db->setQuery('SELECT id FROM #__users ORDER BY id ASC LIMIT 1')->loadResult();
-$app->loadIdentity(Factory::getUser($adminId));
+$app->loadIdentity(Factory::getContainer()->get(\Joomla\CMS\User\UserFactoryInterface::class)->loadUserById($adminId));
 $app->getLanguage()->load('com_alboonline', JPATH_ADMINISTRATOR);
 
 $atto  = fn() => $app->bootComponent('com_alboonline')->getMVCFactory()

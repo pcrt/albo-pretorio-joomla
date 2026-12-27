@@ -25,7 +25,7 @@ $container->alias('session', 'session.cli')
 $app = $container->get(\Joomla\Console\Application::class);
 Factory::$application = $app;
 $app->createExtensionNamespaceMap();
-$app->loadIdentity(Factory::getUser(690));
+$app->loadIdentity(Factory::getContainer()->get(\Joomla\CMS\User\UserFactoryInterface::class)->loadUserById(690));
 
 $db      = $container->get(DatabaseInterface::class);
 $azione  = $argv[1] ?? '';
@@ -35,7 +35,7 @@ $memoria = __DIR__ . '/.cat4-catid-originale';
 function catid(DatabaseInterface $db, int $attoId): int
 {
     return (int) $db->setQuery(
-        $db->getQuery(true)
+        $db->createQuery()
             ->select('catid')
             ->from($db->quoteName('#__alboonline_atti'))
             ->where('id = ' . $attoId)
@@ -45,7 +45,7 @@ function catid(DatabaseInterface $db, int $attoId): int
 function sposta(DatabaseInterface $db, int $attoId, int $catId): void
 {
     $db->setQuery(
-        $db->getQuery(true)
+        $db->createQuery()
             ->update($db->quoteName('#__alboonline_atti'))
             ->set($db->quoteName('catid') . ' = ' . $catId)
             ->where('id = ' . $attoId)
@@ -55,7 +55,7 @@ function sposta(DatabaseInterface $db, int $attoId, int $catId): void
 if ($azione === 'prepara') {
     file_put_contents($memoria, (string) catid($db, $attoId));
 
-    $q = $db->getQuery(true)
+    $q = $db->createQuery()
         ->select('id')
         ->from($db->quoteName('#__categories'))
         ->where($db->quoteName('extension') . ' = ' . $db->quote('com_alboonline'))
@@ -102,7 +102,7 @@ if ($azione === 'ripristina') {
 
     // Se la categoria originale è stata cancellata nel frattempo, non si inventa nulla.
     $esiste = (int) $db->setQuery(
-        $db->getQuery(true)
+        $db->createQuery()
             ->select('COUNT(*)')
             ->from($db->quoteName('#__categories'))
             ->where('id = ' . $originale)
