@@ -161,7 +161,7 @@ class RefertoGenerator
      */
     public function exists(int $attoId, string $tipoDocumento, ?string $publishUp): bool
     {
-        $query = $this->db->getQuery(true)
+        $query = $this->db->createQuery()
             ->select('COUNT(*)')
             ->from($this->db->quoteName('#__alboonline_referti'))
             ->where($this->db->quoteName('atto_id') . ' = :atto')
@@ -201,7 +201,7 @@ class RefertoGenerator
 
     private function loadAtto(int $attoId): ?object
     {
-        $query = $this->db->getQuery(true)
+        $query = $this->db->createQuery()
             ->select($this->db->quoteName([
                 'a.id', 'a.titolo', 'a.oggetto', 'a.tipo_atto', 'a.data_atto',
                 'a.numero_protocollo', 'a.anno_protocollo', 'a.stato_atto', 'a.ente_emanante',
@@ -222,21 +222,22 @@ class RefertoGenerator
      */
     private function resolveResponsabile(int $attoId, int $createdBy): string
     {
-        $query = $this->db->getQuery(true)
+        $query = $this->db->createQuery()
             ->select($this->db->quoteName('user_name'))
             ->from($this->db->quoteName('#__alboonline_log'))
             ->where($this->db->quoteName('atto_id') . ' = :id')
             ->where($this->db->quoteName('azione') . ' = ' . $this->db->quote('published'))
             ->order($this->db->quoteName('id') . ' DESC')
             ->bind(':id', $attoId, ParameterType::INTEGER);
-        $this->db->setQuery($query, 0, 1);
+        $query->setLimit(1);
+        $this->db->setQuery($query);
         $nome = (string) $this->db->loadResult();
 
         if ($nome !== '') {
             return $nome;
         }
 
-        $query = $this->db->getQuery(true)
+        $query = $this->db->createQuery()
             ->select($this->db->quoteName('name'))
             ->from($this->db->quoteName('#__users'))
             ->where($this->db->quoteName('id') . ' = :uid')
@@ -258,7 +259,7 @@ class RefertoGenerator
             return $out;
         }
 
-        $query = $this->db->getQuery(true)
+        $query = $this->db->createQuery()
             ->select($this->db->quoteName('numero_protocollo'))
             ->from($this->db->quoteName('#__alboonline_atti'))
             ->where($this->db->quoteName('id') . ' = :id')

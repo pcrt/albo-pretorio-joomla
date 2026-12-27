@@ -25,7 +25,10 @@ class HtmlView extends BaseHtmlView
 	{
 		$app = Factory::getApplication();
 
-		$this->item   = $this->get('Item');
+		/** @var \Pcrt\Component\Alboonline\Site\Model\AttoModel $model */
+		$model = $this->getModel();
+
+		$this->item   = $model->getItem();
 		$this->params = $app->getParams();
 
 		if (!$this->item)
@@ -34,7 +37,7 @@ class HtmlView extends BaseHtmlView
 		}
 
 		// Check for errors
-		if (count($errors = $this->get('Errors')))
+		if (count($errors = $model->getErrors()))
 		{
 			throw new \RuntimeException(implode("\n", $errors), 500);
 		}

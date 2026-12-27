@@ -34,7 +34,7 @@ class DownloadController extends BaseController
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
 
 		// Try loading as allegato ID (new behavior)
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select([
 				'al.id AS allegato_id', 'al.filename', 'al.original_name', 'al.hash',
 				'al.size', 'al.mime', 'al.atto_id',
@@ -49,7 +49,7 @@ class DownloadController extends BaseController
 		// Fallback: if not found in allegati, try as atto_id and serve first allegato
 		if (!$allegato)
 		{
-			$fallbackQuery = $db->getQuery(true)
+			$fallbackQuery = $db->createQuery()
 				->select([
 					'al.id AS allegato_id', 'al.filename', 'al.original_name', 'al.hash',
 					'al.size', 'al.mime', 'al.atto_id',
@@ -80,7 +80,7 @@ class DownloadController extends BaseController
 
 		if ($statoAtto === AlboonlineHelper::STATO_ARCHIVIATO)
 		{
-			$oblioQuery = $db->getQuery(true)
+			$oblioQuery = $db->createQuery()
 				->select($db->quoteName('diritto_oblio'))
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('id') . ' = ' . (int) $allegato->atto_id);

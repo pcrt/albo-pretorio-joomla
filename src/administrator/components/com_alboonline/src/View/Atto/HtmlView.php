@@ -31,11 +31,14 @@ class HtmlView extends BaseHtmlView
 
 	public function display($tpl = null)
 	{
-		$this->state = $this->get('State');
-		$this->item  = $this->get('Item');
-		$this->form  = $this->get('Form');
+		/** @var \Pcrt\Component\Alboonline\Administrator\Model\AttoModel $model */
+		$model = $this->getModel();
 
-		if (count($errors = $this->get('Errors')))
+		$this->state = $model->getState();
+		$this->item  = $model->getItem();
+		$this->form  = $model->getForm();
+
+		if (count($errors = $model->getErrors()))
 		{
 			throw new \Exception(implode("\n", $errors));
 		}
@@ -78,7 +81,7 @@ class HtmlView extends BaseHtmlView
 	{
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select(['id', 'title', 'level'])
 			->from($db->quoteName('#__categories'))
 			->where($db->quoteName('extension') . ' = ' . $db->quote('com_alboonline'))
@@ -132,7 +135,7 @@ class HtmlView extends BaseHtmlView
 
 	protected function addToolbar()
 	{
-		Factory::getApplication()->input->set('hidemainmenu', true);
+		Factory::getApplication()->getInput()->set('hidemainmenu', true);
 
 		$user = Factory::getApplication()->getIdentity();
 		$isNew = ($this->item->id == 0);
@@ -142,7 +145,7 @@ class HtmlView extends BaseHtmlView
 
 		if (isset($this->item->checked_out))
 		{
-			$checkedOut = !($this->item->checked_out == 0 || $this->item->checked_out == $user->get('id'));
+			$checkedOut = !($this->item->checked_out == 0 || $this->item->checked_out == $user->id);
 		}
 
 		$canDo = AlboonlineHelper::getActions();

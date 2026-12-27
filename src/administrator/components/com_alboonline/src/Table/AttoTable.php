@@ -16,6 +16,7 @@ use Joomla\CMS\Factory;
 use Joomla\Filesystem\File;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\Table;
 use Pcrt\Component\Alboonline\Administrator\Helper\AlboonlineHelper;
 use Joomla\CMS\Versioning\VersionableTableInterface;
@@ -42,7 +43,7 @@ class AttoTable extends Table implements VersionableTableInterface
 	{
 		$date = Factory::getDate();
 		$user = Factory::getApplication()->getIdentity();
-		$input = Factory::getApplication()->input;
+		$input = Factory::getApplication()->getInput();
 		$task = $input->getString('task', '');
 
 		if ($array['id'] == 0 && empty($array['created_by']))
@@ -193,7 +194,7 @@ class AttoTable extends Table implements VersionableTableInterface
 
 	protected function _getAssetParentId($table = null, $id = null)
 	{
-		$assetParent = Table::getInstance('Asset');
+		$assetParent = new Asset($this->getDatabase());
 		$assetParentId = $assetParent->getRootId();
 
 		$assetParent->loadByName('com_alboonline');
@@ -226,8 +227,8 @@ class AttoTable extends Table implements VersionableTableInterface
 		// Delete all allegati (files + DB rows)
 		if ($attoId > 0)
 		{
-			$db = $this->getDbo();
-			$query = $db->getQuery(true)
+			$db = $this->getDatabase();
+			$query = $db->createQuery()
 				->select(['id', 'filename'])
 				->from($db->quoteName('#__alboonline_allegati'))
 				->where($db->quoteName('atto_id') . ' = ' . $attoId);
@@ -252,7 +253,7 @@ class AttoTable extends Table implements VersionableTableInterface
 				}
 
 				// Delete all allegati rows
-				$deleteQuery = $db->getQuery(true)
+				$deleteQuery = $db->createQuery()
 					->delete($db->quoteName('#__alboonline_allegati'))
 					->where($db->quoteName('atto_id') . ' = ' . $attoId);
 				$db->setQuery($deleteQuery);

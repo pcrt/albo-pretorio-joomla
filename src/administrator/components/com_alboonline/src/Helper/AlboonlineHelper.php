@@ -14,7 +14,6 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Object\CMSObject;
 
 class AlboonlineHelper
 {
@@ -84,7 +83,7 @@ class AlboonlineHelper
 		// Reload diretto da DB: bypassa la cache statica di ComponentHelper
 		// per riflettere subito le modifiche fatte in Opzioni componente.
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select($db->quoteName('params'))
 			->from($db->quoteName('#__extensions'))
 			->where($db->quoteName('element') . ' = ' . $db->quote('com_alboonline'))
@@ -165,7 +164,12 @@ class AlboonlineHelper
 	public static function getActions()
 	{
 		$user = Factory::getApplication()->getIdentity();
-		$result = new CMSObject;
+
+		// Fino alla 1.2.3 era un CMSObject, che Joomla 7 toglie. Il sostituto suggerito dal
+		// core (Registry) qui NON va bene: i nomi delle azioni contengono punti e Registry li
+		// legge come livelli annidati, quindi «core.edit.state» e «core.edit.own» non trovano
+		// posto sotto «core.edit» e tornano null (pulsanti che spariscono, senza errori).
+		$result = new Permessi();
 
 		$assetName = 'com_alboonline';
 
@@ -180,7 +184,7 @@ class AlboonlineHelper
 
 		foreach ($actions as $action)
 		{
-			$result->set($action, $user->authorise($action, $assetName));
+			$result->set($action, (bool) $user->authorise($action, $assetName));
 		}
 
 		return $result;
@@ -335,7 +339,7 @@ class AlboonlineHelper
 	{
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select(['a.id', 'a.titolo', 'a.alias', 'a.oggetto', 'a.numero_protocollo',
 				'a.tipo_atto', 'a.data_atto', 'a.publish_up', 'a.catid'])
 			->from($db->quoteName('#__alboonline_atti', 'a'))
@@ -343,7 +347,8 @@ class AlboonlineHelper
 			->where($db->quoteName('a.stato_atto') . ' = ' . self::STATO_PUBBLICATO)
 			->where($db->quoteName('a.state') . ' = 1')
 			->order($db->quoteName('a.publish_up') . ' DESC');
-		$db->setQuery($query, 0, $limit);
+		$query->setLimit($limit);
+		$db->setQuery($query);
 
 		return $db->loadObjectList() ?: [];
 	}
@@ -361,7 +366,7 @@ class AlboonlineHelper
 			'stato_dopo'  => $statoDopo,
 			'user_id'     => $user->id,
 			'user_name'   => $user->name,
-			'ip_address'  => $app->input->server->getString('REMOTE_ADDR', ''),
+			'ip_address'  => $app->getInput()->server->getString('REMOTE_ADDR', ''),
 			'note'        => $note,
 			'created'     => Factory::getDate()->toSql(),
 		];

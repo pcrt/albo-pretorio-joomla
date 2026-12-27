@@ -56,7 +56,7 @@ $orderOptions = [
 
 	<h1><?php
 		$pageHeading = $this->params->get('page_heading');
-		echo htmlspecialchars($pageHeading ?: $this->document->getTitle(), ENT_QUOTES, 'UTF-8');
+		echo htmlspecialchars($pageHeading ?: $this->getDocument()->getTitle(), ENT_QUOTES, 'UTF-8');
 	?></h1>
 
 	<form action="<?php echo htmlspecialchars($action, ENT_QUOTES, 'UTF-8'); ?>"

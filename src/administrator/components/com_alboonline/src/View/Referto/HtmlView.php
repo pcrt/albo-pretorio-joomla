@@ -40,7 +40,7 @@ class HtmlView extends BaseHtmlView
         $db  = Factory::getContainer()->get(DatabaseInterface::class);
 
         // Atto di riferimento (solo per l'intestazione).
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['id', 'titolo', 'oggetto', 'numero_protocollo', 'stato_atto']))
             ->from($db->quoteName('#__alboonline_atti'))
             ->where($db->quoteName('id') . ' = :id')
@@ -53,7 +53,7 @@ class HtmlView extends BaseHtmlView
         }
 
         // Referti emessi per questo atto (piu' recente in cima).
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName([
                 'id', 'tipo_documento', 'numero_repertorio', 'publish_up', 'publish_down',
                 'pdf_hash', 'pdf_size', 'stato', 'emesso_at', 'emesso_by',

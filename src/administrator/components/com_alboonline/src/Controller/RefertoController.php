@@ -51,7 +51,7 @@ class RefertoController extends BaseController
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['id', 'atto_id', 'numero_repertorio', 'pdf_filename', 'pdf_hash', 'stato', 'firmato_filename', 'firmato_mime']))
             ->from($db->quoteName('#__alboonline_referti'))
             ->where($db->quoteName('id') . ' = :id')

@@ -12,14 +12,20 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\CMS\Installer\InstallerScriptInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 
-class Com_AlboonlineInstallerScript
-{
-	protected $minimumPhp = '8.3.0';
-	protected $minimumJoomla = '5.1.0';
+/*
+ * Lo script restituisce l'oggetto che Joomla deve usare (InstallerScriptInterface, dalla 4.2).
+ * Fino alla 1.2.3 era una classe con il nome convenzionale Com_AlboonlineInstallerScript, che
+ * Joomla andava a cercare: quella forma e' deprecata e la 7.0 non la esegue piu'. Senza
+ * questo script l'albo si installerebbe SENZA plugin e SENZA lavori pianificati.
+ */
+return new class () implements InstallerScriptInterface {
+	private string $minimumPhp = '8.3.0';
+	private string $minimumJoomla = '5.4.0';
 
 	/**
 	 * I plugin spediti col componente, installati e disinstallati da QUESTO script.
@@ -35,7 +41,7 @@ class Com_AlboonlineInstallerScript
 		['group' => 'content', 'plugin' => 'alboonline'],
 	];
 
-	public function preflight($type, InstallerAdapter $parent)
+	public function preflight(string $type, InstallerAdapter $parent): bool
 	{
 		if (version_compare(PHP_VERSION, $this->minimumPhp, '<'))
 		{
@@ -46,10 +52,34 @@ class Com_AlboonlineInstallerScript
 			return false;
 		}
 
+		// Il Joomla minimo era dichiarato (README, update server) ma non controllato: su una
+		// versione troppo vecchia l'installazione partiva lo stesso e a rompersi era il sito.
+		// Ora si ferma qui, prima di copiare un solo file. Togliere l'albo non e' un problema
+		// nemmeno su un Joomla vecchio, quindi la disinstallazione non si blocca.
+		if ($type !== 'uninstall' && version_compare(JVERSION, $this->minimumJoomla, '<'))
+		{
+			$messaggio = Text::sprintf('COM_ALBOONLINE_JOOMLA_VERSION_ERROR', $this->minimumJoomla, JVERSION);
+
+			// A questo punto la lingua dell'albo puo' non essere ancora caricata.
+			if (strpos($messaggio, 'COM_ALBOONLINE_JOOMLA_VERSION_ERROR') === 0)
+			{
+				$messaggio = sprintf(
+					'Albo Pretorio Online richiede Joomla %1$s o superiore (questo sito usa Joomla %2$s). '
+					. 'Albo Pretorio Online requires Joomla %1$s or later (this site runs Joomla %2$s).',
+					$this->minimumJoomla,
+					JVERSION
+				);
+			}
+
+			Factory::getApplication()->enqueueMessage($messaggio, 'error');
+
+			return false;
+		}
+
 		return true;
 	}
 
-	public function install(InstallerAdapter $parent)
+	public function install(InstallerAdapter $parent): bool
 	{
 		$this->createAllegatiDirectory();
 		$this->createRefertiDirectory();
@@ -77,7 +107,7 @@ class Com_AlboonlineInstallerScript
 		{
 			$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
 
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select($db->quoteName(['extension_id', 'params']))
 				->from($db->quoteName('#__extensions'))
 				->where($db->quoteName('type') . ' = ' . $db->quote('component'))
@@ -99,7 +129,7 @@ class Com_AlboonlineInstallerScript
 
 			$params['save_history'] = '1';
 
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->update($db->quoteName('#__extensions'))
 				->set($db->quoteName('params') . ' = ' . $db->quote(json_encode($params)))
 				->where($db->quoteName('extension_id') . ' = ' . (int) $riga->extension_id);
@@ -116,7 +146,7 @@ class Com_AlboonlineInstallerScript
 		}
 	}
 
-	public function update(InstallerAdapter $parent)
+	public function update(InstallerAdapter $parent): bool
 	{
 		$this->createAllegatiDirectory();
 		$this->createRefertiDirectory();
@@ -126,7 +156,7 @@ class Com_AlboonlineInstallerScript
 		return true;
 	}
 
-	public function uninstall(InstallerAdapter $parent)
+	public function uninstall(InstallerAdapter $parent): bool
 	{
 		$this->rimuoviLingueLasciateNelCore();
 		$this->uninstallPlugins($parent);
@@ -197,7 +227,7 @@ class Com_AlboonlineInstallerScript
 		unset($tolti);
 	}
 
-	public function postflight($type, InstallerAdapter $parent)
+	public function postflight(string $type, InstallerAdapter $parent): bool
 	{
 		$this->regenerateNamespaceMap();
 		$this->createScheduledTasks();
@@ -249,7 +279,7 @@ class Com_AlboonlineInstallerScript
 		// questi due load, l'amministratore vede a schermo la chiave grezza
 		// «COM_ALBOONLINE_TASK_CREATI» invece del messaggio. (Successo davvero: il primo
 		// pacchetto installato lo ha stampato cosi'.)
-		$lang = Factory::getLanguage();
+		$lang = $app->getLanguage();
 		$lang->load('plg_task_alboonline', JPATH_ADMINISTRATOR);
 		$lang->load('com_alboonline', JPATH_ADMINISTRATOR);
 
@@ -284,7 +314,7 @@ class Com_AlboonlineInstallerScript
 			try
 			{
 				// Esiste gia' un task di questo tipo, in QUALUNQUE stato? Allora non si tocca.
-				$query = $db->getQuery(true)
+				$query = $db->createQuery()
 					->select('COUNT(*)')
 					->from($db->quoteName('#__scheduler_tasks'))
 					->where($db->quoteName('type') . ' = :type')
@@ -460,7 +490,7 @@ class Com_AlboonlineInstallerScript
 		$app = Factory::getApplication();
 
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		foreach (self::PLUGINS as $plugin)
 		{
@@ -508,7 +538,7 @@ class Com_AlboonlineInstallerScript
 		$app = Factory::getApplication();
 
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-		$query = $db->getQuery(true);
+		$query = $db->createQuery();
 
 		foreach (self::PLUGINS as $plugin)
 		{
@@ -544,4 +574,4 @@ class Com_AlboonlineInstallerScript
 			}
 		}
 	}
-}
+};

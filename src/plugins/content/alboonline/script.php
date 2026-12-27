@@ -11,10 +11,32 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\CMS\Installer\InstallerScriptInterface;
 
-class PlgContentAlboonlineInstallerScript
-{
-	public function postflight($type, InstallerAdapter $parent)
+// Lo script restituisce l'oggetto da usare (InstallerScriptInterface): la classe con il nome
+// convenzionale, cercata da Joomla, e' una forma deprecata che la 7.0 non esegue piu'.
+return new class () implements InstallerScriptInterface {
+	public function install(InstallerAdapter $parent): bool
+	{
+		return true;
+	}
+
+	public function update(InstallerAdapter $parent): bool
+	{
+		return true;
+	}
+
+	public function uninstall(InstallerAdapter $parent): bool
+	{
+		return true;
+	}
+
+	public function preflight(string $type, InstallerAdapter $parent): bool
+	{
+		return true;
+	}
+
+	public function postflight(string $type, InstallerAdapter $parent): bool
 	{
 		$this->regenerateNamespaceMap();
 		return true;
@@ -47,4 +69,4 @@ class PlgContentAlboonlineInstallerScript
 			// Namespace map will be regenerated on next page load
 		}
 	}
-}
+};

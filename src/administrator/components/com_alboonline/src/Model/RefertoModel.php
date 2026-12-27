@@ -48,7 +48,7 @@ class RefertoModel extends BaseDatabaseModel
     {
         $db = $this->getDatabase();
 
-        $query = $db->getQuery(true)
+        $query = $db->createQuery()
             ->select($db->quoteName(['id', 'atto_id', 'numero_repertorio', 'pdf_filename', 'firmato_filename']))
             ->from($db->quoteName('#__alboonline_referti'))
             ->where($db->quoteName('id') . ' = :id')

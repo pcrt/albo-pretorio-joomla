@@ -33,7 +33,7 @@ class HtmlView extends BaseHtmlView
 		$db = Factory::getContainer()->get(DatabaseInterface::class);
 
 		// Anni disponibili (per il filtro)
-		$qAnni = $db->getQuery(true)
+		$qAnni = $db->createQuery()
 			->select('DISTINCT ' . $db->quoteName('anno_protocollo'))
 			->from($db->quoteName('#__alboonline_atti'))
 			->where($db->quoteName('numero_protocollo') . ' IS NOT NULL')
@@ -45,7 +45,7 @@ class HtmlView extends BaseHtmlView
 		// Atti con repertorio, in ordine cronologico (anno, progressivo).
 		// Self-join su rettifica_di per il repertorio dell'atto rettificato (M10);
 		// note_rettifica per la motivazione (M11).
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select($db->quoteName([
 				'a.id', 'a.titolo', 'a.oggetto', 'a.tipo_atto', 'a.data_atto',
 				'a.numero_protocollo', 'a.anno_protocollo', 'a.progressivo_protocollo',

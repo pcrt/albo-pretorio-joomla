@@ -17,7 +17,6 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\HTML\Helpers\Sidebar;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Joomla\CMS\Toolbar\Toolbar;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\ParameterType;
@@ -38,13 +37,16 @@ class HtmlView extends BaseHtmlView
 		$app->setHeader('Pragma', 'no-cache', true);
 		$app->setHeader('Expires', '0', true);
 
-		$this->state         = $this->get('State');
-		$this->items         = $this->get('Items');
-		$this->pagination    = $this->get('Pagination');
-		$this->filterForm    = $this->get('FilterForm');
-		$this->activeFilters = $this->get('ActiveFilters');
+		/** @var \Pcrt\Component\Alboonline\Administrator\Model\AttiModel $model */
+		$model = $this->getModel();
 
-		if (count($errors = $this->get('Errors')))
+		$this->state         = $model->getState();
+		$this->items         = $model->getItems();
+		$this->pagination    = $model->getPagination();
+		$this->filterForm    = $model->getFilterForm();
+		$this->activeFilters = $model->getActiveFilters();
+
+		if (count($errors = $model->getErrors()))
 		{
 			throw new \Exception(implode("\n", $errors));
 		}
@@ -75,7 +77,7 @@ class HtmlView extends BaseHtmlView
 	{
 		$db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select($db->quoteName('type'))
 			->from($db->quoteName('#__scheduler_tasks'))
 			->whereIn($db->quoteName('type'), [
@@ -112,7 +114,7 @@ class HtmlView extends BaseHtmlView
 
 		ToolbarHelper::title(Text::_('COM_ALBOONLINE_TITLE_ATTI'), 'file-alt');
 
-		$toolbar = Toolbar::getInstance('toolbar');
+		$toolbar = $this->getDocument()->getToolbar();
 
 		if ($canDo->get('core.create'))
 		{

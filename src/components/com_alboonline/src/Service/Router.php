@@ -54,7 +54,7 @@ class Router extends RouterView
 		if (!strpos($id, ':'))
 		{
 			$db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-			$dbquery = $db->getQuery(true)
+			$dbquery = $db->createQuery()
 				->select($db->quoteName('alias'))
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('id') . ' = ' . (int) $id);
@@ -82,7 +82,7 @@ class Router extends RouterView
 
 		// Fallback: segment is a plain alias, look up the ID
 		$db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-		$dbquery = $db->getQuery(true)
+		$dbquery = $db->createQuery()
 			->select($db->quoteName('id'))
 			->from($db->quoteName('#__alboonline_atti'))
 			->where($db->quoteName('alias') . ' = :alias')

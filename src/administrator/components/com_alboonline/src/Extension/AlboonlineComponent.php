@@ -37,7 +37,7 @@ class AlboonlineComponent extends MVCComponent implements RouterServiceInterface
 		$this->getRegistry()->register('alboonline', new AlboonlineHtml($db));
 	}
 
-	protected function getTableNameForSection(string $section = null)
+	protected function getTableNameForSection(?string $section = null)
 	{
 		return '#__alboonline_atti';
 	}
@@ -53,7 +53,7 @@ class AlboonlineComponent extends MVCComponent implements RouterServiceInterface
 			$item->count_unpublished = 0;
 			$item->count_published   = 0;
 
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select('state, COUNT(*) AS count')
 				->from('#__alboonline_atti')
 				->where('catid = ' . (int) $item->id)

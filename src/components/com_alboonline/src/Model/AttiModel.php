@@ -55,7 +55,7 @@ class AttiModel extends ListModel
 		// «Applica» con una categoria scelta). Il cittadino restava chiuso in una categoria
 		// senza via d'uscita — e, rimossa la tendina doppione, senza nemmeno un altro modo
 		// per liberarsi.
-		$catid = $app->input->get('catid', null, 'int');
+		$catid = $app->getInput()->get('catid', null, 'int');
 
 		if ($catid !== null)
 		{
@@ -92,15 +92,15 @@ class AttiModel extends ListModel
 
 	protected function getListQuery()
 	{
-		$db = $this->getDbo();
-		$query = $db->getQuery(true);
+		$db = $this->getDatabase();
+		$query = $db->createQuery();
 		$user = Factory::getApplication()->getIdentity();
 
 		$query->select('DISTINCT a.*')
 			->from($db->quoteName('#__alboonline_atti', 'a'));
 
 		// Subselect: allegati count
-		$subQuery = $db->getQuery(true)
+		$subQuery = $db->createQuery()
 			->select('COUNT(*)')
 			->from($db->quoteName('#__alboonline_allegati', 'al'))
 			->where('al.atto_id = a.id');
@@ -147,7 +147,7 @@ class AttiModel extends ListModel
 		if (is_numeric($catid) && (int) $catid > 0)
 		{
 			// Include child categories
-			$subQuery = $db->getQuery(true)
+			$subQuery = $db->createQuery()
 				->select('sub.id')
 				->from($db->quoteName('#__categories', 'sub'))
 				->join('INNER', $db->quoteName('#__categories', 'this') . ' ON sub.lft >= this.lft AND sub.rgt <= this.rgt')
@@ -197,9 +197,9 @@ class AttiModel extends ListModel
 	 */
 	public function getYears(): array
 	{
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('DISTINCT ' . $db->quoteName('anno_protocollo'))
 			->from($db->quoteName('#__alboonline_atti'))
 			->where($db->quoteName('anno_protocollo') . ' IS NOT NULL')

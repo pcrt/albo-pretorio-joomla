@@ -28,7 +28,7 @@ class CategoriesModel extends BaseDatabaseModel
 	 */
 	public function getCategories(bool $soloArchiviati = false)
 	{
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 		$user = Factory::getApplication()->getIdentity();
 
 		// Stessi criteri di AttiModel::getListQuery(): pubblicati (stato 2, state 1) nella
@@ -39,7 +39,7 @@ class CategoriesModel extends BaseDatabaseModel
 			? ' AND a.stato_atto = 3 AND a.state = 2'
 			: ' AND a.stato_atto = 2 AND a.state = 1';
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select([
 				'c.id',
 				'c.title',

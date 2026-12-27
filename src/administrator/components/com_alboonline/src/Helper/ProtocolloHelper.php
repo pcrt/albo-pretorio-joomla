@@ -16,7 +16,7 @@ use Joomla\Database\DatabaseInterface;
 
 class ProtocolloHelper
 {
-	public static function generate(DatabaseInterface $db = null): object
+	public static function generate(?DatabaseInterface $db = null): object
 	{
 		if ($db === null)
 		{
@@ -30,7 +30,7 @@ class ProtocolloHelper
 		try
 		{
 			// Atomic upsert - INSERT or UPDATE
-			$query = $db->getQuery(true);
+			$query = $db->createQuery();
 			$query = "INSERT INTO " . $db->quoteName('#__alboonline_contatori')
 				. " (" . $db->quoteName('anno') . ", " . $db->quoteName('ultimo_numero') . ")"
 				. " VALUES (" . $anno . ", 1)"
@@ -40,7 +40,7 @@ class ProtocolloHelper
 			$db->execute();
 
 			// Read back the value with lock
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select($db->quoteName('ultimo_numero'))
 				->from($db->quoteName('#__alboonline_contatori'))
 				->where($db->quoteName('anno') . ' = ' . $anno);

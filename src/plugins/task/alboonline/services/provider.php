@@ -23,8 +23,9 @@ return new class () implements ServiceProviderInterface {
 		$container->set(
 			PluginInterface::class,
 			function (Container $container) {
+				// Solo la configurazione: il dispatcher lo assegna Joomla quando carica il
+				// plugin. Passarlo al costruttore e' la forma vecchia, che la 7.0 non accetta.
 				$plugin = new AlboonlineTask(
-					$container->get(\Joomla\Event\DispatcherInterface::class),
 					(array) PluginHelper::getPlugin('task', 'alboonline')
 				);
 				$plugin->setDatabase($container->get(DatabaseInterface::class));

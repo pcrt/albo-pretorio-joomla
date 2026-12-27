@@ -24,7 +24,7 @@ class CorrelazionecodeField extends TextField
 
 		try
 		{
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select('DISTINCT ' . $db->quoteName('codice_correlazione'))
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('codice_correlazione') . ' IS NOT NULL')

@@ -140,8 +140,12 @@ class Alboonline extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onContentBeforeDelete($event): void
 	{
-		$context = $event->getArgument('context');
-		$table   = $event->getArgument('subject');
+		// Gli eventi tipizzati del core (BeforeDeleteEvent) hanno i loro lettori: chiederli
+		// con getArgument('context') passa da una strada di compatibilita' che la 7.0 chiude.
+		// Chi lancia ancora l'evento alla vecchia maniera manda un evento generico: per quello
+		// resta getArgument().
+		$context = method_exists($event, 'getContext') ? $event->getContext() : $event->getArgument('context');
+		$table   = method_exists($event, 'getItem') ? $event->getItem() : $event->getArgument('subject');
 
 		if ($context !== 'com_categories.category') {
 			return;
@@ -178,7 +182,7 @@ class Alboonline extends CMSPlugin implements SubscriberInterface
 	{
 		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('COUNT(*)')
 			->from($db->quoteName('#__alboonline_atti'))
 			->where($db->quoteName('catid') . ' = :catid')
@@ -224,7 +228,7 @@ class Alboonline extends CMSPlugin implements SubscriberInterface
 		$db = $this->getDatabase();
 
 		// Load atto
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select([
 				'a.id', 'a.titolo', 'a.oggetto', 'a.numero_protocollo',
 				'a.tipo_atto', 'a.stato_atto', 'a.state',
@@ -262,7 +266,7 @@ class Alboonline extends CMSPlugin implements SubscriberInterface
 		}
 
 		// Load allegati
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select(['id', 'titolo', 'filename', 'original_name', 'size'])
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $id)
@@ -278,7 +282,7 @@ class Alboonline extends CMSPlugin implements SubscriberInterface
 		$db = $this->getDatabase();
 
 		// Load all atti with this correlation code
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select([
 				'a.id', 'a.titolo', 'a.oggetto', 'a.numero_protocollo',
 				'a.tipo_atto', 'a.stato_atto', 'a.state',
@@ -319,7 +323,7 @@ class Alboonline extends CMSPlugin implements SubscriberInterface
 
 		// Load allegati for all atti in a single query
 		$attoIds = array_map(function ($a) { return (int) $a->id; }, $atti);
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select(['id', 'atto_id', 'titolo', 'filename', 'original_name', 'size'])
 			->from($db->quoteName('#__alboonline_allegati'))
 			->whereIn($db->quoteName('atto_id'), $attoIds)

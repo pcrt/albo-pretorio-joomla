@@ -69,14 +69,14 @@ class AttiModel extends ListModel
 
 	protected function getListQuery()
 	{
-		$db = $this->getDbo();
-		$query = $db->getQuery(true);
+		$db = $this->getDatabase();
+		$query = $db->createQuery();
 
 		$query->select('DISTINCT a.*')
 			->from($db->quoteName('#__alboonline_atti', 'a'));
 
 		// Subselect: allegati count
-		$subQuery = $db->getQuery(true)
+		$subQuery = $db->createQuery()
 			->select('COUNT(*)')
 			->from($db->quoteName('#__alboonline_allegati', 'al'))
 			->where('al.atto_id = a.id');

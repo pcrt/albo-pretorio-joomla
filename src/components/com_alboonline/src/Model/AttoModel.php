@@ -21,7 +21,7 @@ class AttoModel extends ItemModel
 	public function getItem($pk = null)
 	{
 		$app = Factory::getApplication();
-		$pk = $pk ?: $app->input->getInt('id');
+		$pk = $pk ?: $app->getInput()->getInt('id');
 
 		if ($this->item === null)
 		{
@@ -29,10 +29,10 @@ class AttoModel extends ItemModel
 
 			if (!empty($pk))
 			{
-				$db = $this->getDbo();
+				$db = $this->getDatabase();
 				$user = $app->getIdentity();
 
-				$query = $db->getQuery(true)
+				$query = $db->createQuery()
 					->select('a.*')
 					->from($db->quoteName('#__alboonline_atti', 'a'))
 					->where($db->quoteName('a.id') . ' = ' . (int) $pk);
@@ -64,7 +64,7 @@ class AttoModel extends ItemModel
 
 					// Increment hits
 					$db->setQuery(
-						$db->getQuery(true)
+						$db->createQuery()
 							->update($db->quoteName('#__alboonline_atti'))
 							->set($db->quoteName('hits') . ' = ' . $db->quoteName('hits') . ' + 1')
 							->where($db->quoteName('id') . ' = ' . (int) $pk)
@@ -72,7 +72,7 @@ class AttoModel extends ItemModel
 					$db->execute();
 
 					// Load allegati
-					$allegatiQuery = $db->getQuery(true)
+					$allegatiQuery = $db->createQuery()
 						->select('*')
 						->from($db->quoteName('#__alboonline_allegati'))
 						->where($db->quoteName('atto_id') . ' = ' . (int) $pk)
@@ -91,7 +91,7 @@ class AttoModel extends ItemModel
 					// si copre anche qualunque altro riferimento pendente (rettifica cestinata,
 					// posta in oblio, ad accesso riservato).
 					$attoCollegato = function (int $id) use ($db, $accessLevels) {
-						$query = $db->getQuery(true)
+						$query = $db->createQuery()
 							->select('id, titolo, numero_protocollo')
 							->from($db->quoteName('#__alboonline_atti'))
 							->where($db->quoteName('id') . ' = ' . $id)
@@ -116,7 +116,7 @@ class AttoModel extends ItemModel
 
 					if (!empty($item->codice_correlazione))
 					{
-						$corrQuery = $db->getQuery(true)
+						$corrQuery = $db->createQuery()
 							->select(['id', 'titolo', 'numero_protocollo', 'tipo_atto', 'data_atto', 'publish_up', 'catid'])
 							->from($db->quoteName('#__alboonline_atti'))
 							->where($db->quoteName('codice_correlazione') . ' = ' . $db->quote($item->codice_correlazione))

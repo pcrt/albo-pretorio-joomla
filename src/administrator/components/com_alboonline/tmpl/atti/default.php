@@ -17,7 +17,7 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Pcrt\Component\Alboonline\Administrator\Helper\AlboonlineHelper;
 
-$wa = $this->document->getWebAssetManager();
+$wa = $this->getDocument()->getWebAssetManager();
 $wa->useScript('table.columns')
 	->useScript('multiselect')
 	->useStyle('com_alboonline.admin');

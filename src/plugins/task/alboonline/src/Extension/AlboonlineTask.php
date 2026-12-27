@@ -109,7 +109,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 			$this->logTask('[LOCK] Task avviato – timestamp UTC: ' . $now);
 
 			// Conta atti in attesa
-			$countQuery = $db->getQuery(true)
+			$countQuery = $db->createQuery()
 				->select('COUNT(*)')
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('stato_atto') . ' = 1');
@@ -126,7 +126,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 			}
 
 			// Log diagnostico: mostra date per ogni atto in attesa
-			$diagQuery = $db->getQuery(true)
+			$diagQuery = $db->createQuery()
 				->select(['id', 'titolo', 'buffer_expires_at', 'publish_up', 'data_atto'])
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('stato_atto') . ' = 1');
@@ -151,7 +151,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 			// Tier 3: data_atto + 15 minuti (DATE, ultimo resort)
 			$quotedNow = $db->quote($now);
 
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select(['id', 'titolo', 'buffer_expires_at', 'publish_up', 'data_atto'])
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('stato_atto') . ' = 1')
@@ -205,7 +205,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 				$this->hashAllegati($db, (int) $act->id);
 
 				// Transizione: stato_atto 1 -> 2, state -> 1 (Joomla published)
-				$update = $db->getQuery(true)
+				$update = $db->createQuery()
 					->update($db->quoteName('#__alboonline_atti'))
 					->set($db->quoteName('stato_atto') . ' = 2')
 					->set($db->quoteName('state') . ' = 1')
@@ -260,7 +260,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 
 			$this->logTask('[ARCHIVE] Task avviato – timestamp UTC: ' . $now);
 
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->select(['id', 'diritto_oblio'])
 				->from($db->quoteName('#__alboonline_atti'))
 				->where($db->quoteName('stato_atto') . ' = 2')
@@ -283,7 +283,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 
 			foreach ($acts as $act)
 			{
-				$update = $db->getQuery(true)
+				$update = $db->createQuery()
 					->update($db->quoteName('#__alboonline_atti'))
 					->set($db->quoteName('stato_atto') . ' = 3')
 					->where($db->quoteName('id') . ' = ' . (int) $act->id)
@@ -351,7 +351,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 	 */
 	private function hashAllegati($db, int $attoId): void
 	{
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select(['id', 'filename'])
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $attoId);
@@ -377,7 +377,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 
 			$hash = hash_file('sha256', $filePath);
 
-			$hashUpdate = $db->getQuery(true)
+			$hashUpdate = $db->createQuery()
 				->update($db->quoteName('#__alboonline_allegati'))
 				->set($db->quoteName('hash') . ' = ' . $db->quote($hash))
 				->where($db->quoteName('id') . ' = ' . (int) $allegato->id);
@@ -394,7 +394,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 	 */
 	private function deleteAllegatiFiles($db, int $attoId): void
 	{
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select(['id', 'filename'])
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $attoId)
@@ -419,7 +419,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 			}
 
 			// Svuota filename nel record (il record resta per tracciabilità)
-			$upd = $db->getQuery(true)
+			$upd = $db->createQuery()
 				->update($db->quoteName('#__alboonline_allegati'))
 				->set($db->quoteName('filename') . ' = ' . $db->quote(''))
 				->where($db->quoteName('id') . ' = ' . (int) $allegato->id);
@@ -483,7 +483,7 @@ class AlboonlineTask extends CMSPlugin implements SubscriberInterface
 				$db->quote($now),
 			];
 
-			$query = $db->getQuery(true)
+			$query = $db->createQuery()
 				->insert($db->quoteName('#__alboonline_log'))
 				->columns($db->quoteName($columns))
 				->values(implode(',', $values));

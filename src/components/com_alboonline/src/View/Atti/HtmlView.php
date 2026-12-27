@@ -32,12 +32,15 @@ class HtmlView extends BaseHtmlView
 	{
 		$app = Factory::getApplication();
 
-		$this->state         = $this->get('State');
-		$this->items         = $this->get('Items');
-		$this->pagination    = $this->get('Pagination');
-		$this->filterForm    = $this->get('FilterForm');
-		$this->activeFilters = $this->get('ActiveFilters');
-		$this->years         = $this->get('Years');
+		/** @var \Pcrt\Component\Alboonline\Site\Model\AttiModel $model */
+		$model = $this->getModel();
+
+		$this->state         = $model->getState();
+		$this->items         = $model->getItems();
+		$this->pagination    = $model->getPagination();
+		$this->filterForm    = $model->getFilterForm();
+		$this->activeFilters = $model->getActiveFilters();
+		$this->years         = $model->getYears();
 		$this->params        = $app->getParams();
 
 		// Meta robots dell'elenco: dalla voce di menu, altrimenti dalla Configurazione globale.
@@ -71,7 +74,7 @@ class HtmlView extends BaseHtmlView
 		}
 
 		// Check for errors
-		if (count($errors = $this->get('Errors')))
+		if (count($errors = $model->getErrors()))
 		{
 			throw new \RuntimeException(implode("\n", $errors), 500);
 		}

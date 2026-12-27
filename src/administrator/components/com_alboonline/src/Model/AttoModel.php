@@ -135,8 +135,8 @@ class AttoModel extends AdminModel
 
 			if (!empty($item->catid))
 			{
-				$db    = $this->getDbo();
-				$query = $db->getQuery(true)
+				$db    = $this->getDatabase();
+				$query = $db->createQuery()
 					->select($db->quoteName('title'))
 					->from($db->quoteName('#__categories'))
 					->where($db->quoteName('id') . ' = ' . (int) $item->catid);
@@ -154,8 +154,8 @@ class AttoModel extends AdminModel
 	 */
 	public function getAllegati(int $attoId): array
 	{
-		$db = $this->getDbo();
-		$query = $db->getQuery(true)
+		$db = $this->getDatabase();
+		$query = $db->createQuery()
 			->select('*')
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $attoId)
@@ -265,7 +265,7 @@ class AttoModel extends AdminModel
 		}
 
 		$db = $this->getDatabase();
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->update($db->quoteName('#__alboonline_atti'))
 			->set($db->quoteName('visibilita_home') . ' = ' . $db->quote($value))
 			->where($db->quoteName('id') . ' = ' . (int) $id);
@@ -374,9 +374,9 @@ class AttoModel extends AdminModel
 		// Format date for DB storage
 		$dbDate = $jDate->toSql();
 
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->update($db->quoteName('#__alboonline_atti'))
 			->set($db->quoteName('publish_down') . ' = ' . $db->quote($dbDate))
 			->where($db->quoteName('id') . ' = ' . $id)
@@ -521,9 +521,9 @@ class AttoModel extends AdminModel
 			return false;
 		}
 
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('COUNT(*)')
 			->from($db->quoteName('#__categories'))
 			->where($db->quoteName('id') . ' = ' . $catId);
@@ -534,9 +534,9 @@ class AttoModel extends AdminModel
 	/** La categoria esiste, e' pubblicata ed e' dell'albo? */
 	protected function isCategoriaValida(int $catId): bool
 	{
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('COUNT(*)')
 			->from($db->quoteName('#__categories'))
 			->where($db->quoteName('id') . ' = ' . $catId)
@@ -552,9 +552,9 @@ class AttoModel extends AdminModel
 	 */
 	protected function countAllegati(int $attoId): int
 	{
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('COUNT(*)')
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $attoId);
@@ -564,9 +564,9 @@ class AttoModel extends AdminModel
 
 	protected function hasMissingAllegatiFiles(int $attoId): bool
 	{
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select($db->quoteName('filename'))
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $attoId);
@@ -631,9 +631,9 @@ class AttoModel extends AdminModel
 			return false;
 		}
 
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->update($db->quoteName('#__alboonline_atti'))
 			->set($db->quoteName('diritto_oblio') . ' = 0')
 			->where($db->quoteName('id') . ' = ' . $id)
@@ -714,8 +714,8 @@ class AttoModel extends AdminModel
 		// Rimozione immediata solo se il periodo di pubblicazione è concluso.
 		$immediato = ((int) $table->stato_atto === AlboonlineHelper::STATO_ARCHIVIATO);
 
-		$db    = $this->getDbo();
-		$query = $db->getQuery(true)
+		$db    = $this->getDatabase();
+		$query = $db->createQuery()
 			->update($db->quoteName('#__alboonline_atti'))
 			->set($db->quoteName('diritto_oblio') . ' = 1')
 			->where($db->quoteName('id') . ' = ' . $id);
@@ -751,11 +751,11 @@ class AttoModel extends AdminModel
 	protected function saveAllegati(int $attoId): void
 	{
 		$app = Factory::getApplication();
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
 		// 1. Process title and ordering updates for existing allegati
-		$titoli = $app->input->get('allegati_titolo', [], 'array');
-		$orderings = $app->input->get('allegati_order', [], 'array');
+		$titoli = $app->getInput()->get('allegati_titolo', [], 'array');
+		$orderings = $app->getInput()->get('allegati_order', [], 'array');
 
 		foreach ($titoli as $allegatoId => $titolo)
 		{
@@ -763,7 +763,7 @@ class AttoModel extends AdminModel
 			$titolo = trim($titolo);
 			$ordering = isset($orderings[$allegatoId]) ? (int) $orderings[$allegatoId] : 0;
 
-			$update = $db->getQuery(true)
+			$update = $db->createQuery()
 				->update($db->quoteName('#__alboonline_allegati'))
 				->set($db->quoteName('titolo') . ' = ' . $db->quote($titolo))
 				->set($db->quoteName('ordering') . ' = ' . $ordering)
@@ -793,7 +793,7 @@ class AttoModel extends AdminModel
 	public function uploadAllegati(int $attoId): int
 	{
 		$app      = Factory::getApplication();
-		$db       = $this->getDbo();
+		$db       = $this->getDatabase();
 		$user     = $app->getIdentity();
 		$now      = Factory::getDate()->toSql();
 		$caricati = 0;
@@ -801,8 +801,8 @@ class AttoModel extends AdminModel
 		// Joomla's Files input may already restructure array inputs via decodeData()
 		// into per-file arrays: [0 => ['name'=>..., 'tmp_name'=>...], 1 => [...]]
 		// Handle both that format and raw PHP $_FILES pivot format for robustness.
-		$rawFiles = $app->input->files->get('allegati_files', [], 'raw');
-		$newTitoli = $app->input->get('allegati_new_titolo', [], 'array');
+		$rawFiles = $app->getInput()->files->get('allegati_files', [], 'raw');
+		$newTitoli = $app->getInput()->get('allegati_new_titolo', [], 'array');
 
 		$files = [];
 
@@ -842,7 +842,7 @@ class AttoModel extends AdminModel
 		}
 
 		// Get current max ordering
-		$query = $db->getQuery(true)
+		$query = $db->createQuery()
 			->select('COALESCE(MAX(ordering), 0)')
 			->from($db->quoteName('#__alboonline_allegati'))
 			->where($db->quoteName('atto_id') . ' = ' . $attoId);
@@ -900,7 +900,7 @@ class AttoModel extends AdminModel
 	 */
 	public function deleteAllegato(int $allegatoId, int $attoId): bool
 	{
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 
 		// Gli allegati di un atto blindato non si toccano: e' la promessa dell'albo e va
 		// difesa QUI, non solo nascondendo il pulsante — un URL basterebbe ad aggirarla.
@@ -1270,7 +1270,7 @@ class AttoModel extends AdminModel
 			return;
 		}
 
-		$db = $this->getDbo();
+		$db = $this->getDatabase();
 		$user = Factory::getApplication()->getIdentity();
 		$now = Factory::getDate()->toSql();
 		$basePath = JPATH_ROOT . '/media/com_alboonline/allegati/';
@@ -1382,7 +1382,7 @@ class AttoModel extends AdminModel
 		{
 			if (@$table->ordering === '')
 			{
-				$db = $this->getDbo();
+				$db = $this->getDatabase();
 				$db->setQuery('SELECT MAX(ordering) FROM #__alboonline_atti');
 				$max = $db->loadResult();
 				$table->ordering = $max + 1;
