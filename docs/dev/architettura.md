@@ -6,7 +6,7 @@ vedi [CONTRIBUTING.md](../../CONTRIBUTING.md); per il *perché* delle regole,
 [guida](https://pcrt.github.io/albo-pretorio-joomla/guida/) (che viaggia anche dentro il pacchetto,
 in `src/media/com_alboonline/guida/`).
 
-È un **componente Joomla 5.1+/6** (MVC) con **due plugin** e una libreria PDF vendorizzata (mPDF).
+È un **componente Joomla 5.4/6** (MVC) con **due plugin** e una libreria PDF vendorizzata (mPDF).
 Il cuore non è la UI: è una **macchina a stati con presìdi giuridici** — un atto non può essere reso
 pubblico senza data certa, non può essere modificato dopo la blindatura, non può restare online oltre
 i termini. Molto del codice esiste per *impedire* queste cose.

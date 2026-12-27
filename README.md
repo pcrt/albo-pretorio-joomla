@@ -4,7 +4,7 @@
 Gestisce il ciclo di vita di un atto all'albo pretorio — dalla redazione al ritiro — con date
 certe, documenti sigillati e tutela della privacy.
 
-Compatibile con **Joomla 5.1+ e Joomla 6**, PHP 8.3+. Licenza **GPL-2.0-or-later**.
+Compatibile con **Joomla 5.4 e Joomla 6**, PHP 8.3+. Licenza **GPL-2.0-or-later**.
 
 ---
 
@@ -72,7 +72,7 @@ espone.
 > [guida](https://pcrt.github.io/albo-pretorio-joomla/guida/)** (pagine «Requisiti», «Installare»,
 > «Configurazione», «I lavori automatici»).
 
-**Requisiti:** Joomla 5.1+ o 6, PHP 8.3+, MySQL/MariaDB, e un modo per far girare le attività
+**Requisiti:** Joomla 5.4 o 6, PHP 8.3+, MySQL/MariaDB, e un modo per far girare le attività
 pianificate (cron). `openssl` e `pdftotext` consigliati sul server.
 
 ## Per chi sviluppa

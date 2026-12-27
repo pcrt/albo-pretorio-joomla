@@ -5,6 +5,57 @@ Tutte le modifiche rilevanti a questo progetto sono annotate qui.
 Il formato si ispira a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto adotta il
 [Versionamento Semantico](https://semver.org/lang/it/).
 
+## [1.3.0] — 2026-12-27
+
+Release di manutenzione: prepara il componente a Joomla 7 e corregge il requisito minimo
+di Joomla. Le funzioni dell'albo non cambiano: le pagine del sito e dell'amministrazione
+danno lo stesso risultato della 1.2.3, verificato pagina per pagina su Joomla 5.4.10 e 6.2.0.
+
+### Requisiti
+- **Joomla 5.4 o 6** (prima era dichiarato 5.1). Il plugin dei contenuti viene costruito
+  nel modo introdotto da Joomla 5.3: dalla lettura del codice di Joomla 5.1 e 5.2 risulta
+  che su quelle versioni la 1.2.x non poteva caricarlo (errore di tipo nel costruttore);
+  non è stato riprodotto su un sito. Joomla 5.4 è l'unica versione 5 ancora aggiornata ed
+  è quella su cui il componente è provato.
+- L'installazione ora **controlla la versione di Joomla** e si ferma con un messaggio se è
+  troppo vecchia. Prima il minimo era solo dichiarato: l'installazione partiva comunque.
+
+### Modificato — chiamate che Joomla 7 toglie
+- Query: `getQuery(true)` → `createQuery()` (71 punti).
+- Viste: `$this->get('Items')` e simili → metodi del modello (19 punti).
+- `$app->input` → `getInput()` (9), `getDbo()` → `getDatabase()` (20), `$this->document` →
+  `getDocument()` (4), `setQuery($query, 0, n)` → `setLimit()` (2).
+- Barra degli strumenti presa dal documento invece di `Toolbar::getInstance()`; tabella
+  degli asset creata direttamente invece di `Table::getInstance()`; lingua presa
+  dall'applicazione invece di `Factory::getLanguage()`; `$user->id` invece di `$user->get('id')`.
+- `AlboonlineHelper::getActions()` restituisce un oggetto `Permessi` invece di un `CMSObject`.
+  Si legge allo stesso modo (`->get('core.create')`), quindi gli override non cambiano.
+  Non è un `Registry`, che la nota di deprecazione di Joomla indica come sostituto: con i
+  nomi delle azioni, che contengono punti, `Registry` perde `core.edit.state` e
+  `core.edit.own` (provato su Joomla 5.4 e 6.2).
+- Script di installazione del componente e dei due plugin nella forma
+  `InstallerScriptInterface`. La forma con la classe dal nome convenzionale è deprecata e
+  Joomla 7 non la esegue: l'albo si installerebbe senza plugin e senza lavori pianificati.
+- Plugin: il costruttore riceve solo la configurazione, come nei plugin del core da
+  Joomla 5.3; il plugin dei contenuti legge l'evento di cancellazione con i suoi metodi.
+
+### Corretto
+- PHP 8.4 e 8.5: due parametri con valore predefinito `null` dichiarati senza `?`
+  producevano un avviso «Deprecated», visibile a schermo dove la segnalazione degli errori
+  è al massimo (`AlboonlineComponent::getTableNameForSection()`, `ProtocolloHelper::generate()`).
+
+### Lasciato com'è, di proposito
+- Gestione degli errori con `setError()`/`getError()` (68 punti). È deprecata, ma i
+  controller di Joomla 6.2 leggono ancora così l'errore del modello: si cambia insieme al core.
+- Preavviso di Joomla sui valori vuoti dello stato (`State::get`): annuncia un cambio di
+  comportamento della 7.0 e non dipende da una chiamata deprecata del componente.
+
+### Progetto
+- `scripts/`: stesse sostituzioni negli script di sviluppo; corretto un messaggio di
+  `seed-categorie.php` che stampava un avviso al posto del tipo di atto.
+- `publiccode.yml`: tolte le chiavi che lo standard 0.8.0 depreca (`dependsOn/open` e
+  l'ambito `government`); i requisiti sono nella descrizione.
+
 ## [1.2.3] — 2026-11-10
 
 Release di manutenzione per la Joomla Extensions Directory (JED), che il 10/11/2026 ha

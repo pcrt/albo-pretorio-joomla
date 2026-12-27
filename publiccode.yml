@@ -8,8 +8,8 @@ publiccodeYmlVersion: "0"
 name: Albo Pretorio Online
 url: "https://github.com/pcrt/albo-pretorio-joomla"
 landingURL: "https://www.protocollicreativi.it/albo-pretorio-online-componente-open-source-joomla"
-softwareVersion: "1.2.3"
-releaseDate: "2026-11-10"
+softwareVersion: "1.3.0"
+releaseDate: "2026-12-27"
 
 platforms:
   - web
@@ -25,7 +25,6 @@ softwareType: "addon"
 
 intendedAudience:
   scope:
-    - government
     - local-authorities
     - education
   countries:
@@ -82,6 +81,8 @@ description:
       Funziona con qualsiasi template Joomla. Per i siti scolastici è stato verificato
       insieme a Joomla Italia Theme, il template open source per il modello di sito
       delle scuole di Designers Italia.
+
+      **Requisiti:** Joomla 5.4 o 6, PHP 8.3 o successivi, MySQL o MariaDB.
     documentation: "https://pcrt.github.io/albo-pretorio-joomla/guida/"
     features:
       - Repertorio con numerazione progressiva e date certe
@@ -125,6 +126,8 @@ description:
 
       It is not a certified long-term preservation system, does not validate RFC 3161
       timestamps, does not redact PDFs and does not handle SPID/CIE login.
+
+      **Requirements:** Joomla 5.4 or 6, PHP 8.3 or later, MySQL or MariaDB.
     documentation: "https://pcrt.github.io/albo-pretorio-joomla/guida/"
     features:
       - Progressive register with certified dates
@@ -152,14 +155,6 @@ localisation:
   availableLanguages:
     - it
     - en
-
-dependsOn:
-  open:
-    - name: Joomla
-      versionMin: "5.1"
-    - name: PHP
-      versionMin: "8.3"
-    - name: MySQL or MariaDB
 
 organisation:
   uri: "https://www.protocollicreativi.it"

@@ -12,7 +12,7 @@ commenti del codice, che spiegano il perché e non il cosa.
 
 Il progetto si sviluppa dentro un'installazione Joomla gestita con **[DDEV](https://ddev.com)**.
 
-- **Joomla 5.1+ e Joomla 6** — un **solo** codice deve funzionare su entrambe (vedi sotto)
+- **Joomla 5.4 e Joomla 6** — un **solo** codice deve funzionare su entrambe (vedi sotto)
 - **PHP 8.3+**
 - **MariaDB 10.11** / MySQL
 - **Composer 2** (per le dipendenze del componente, es. mPDF)
