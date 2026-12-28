@@ -32,6 +32,9 @@ scarica e verifica l'integrità dei documenti; non può modificare nulla.
   Viaggia anche **dentro il pacchetto** (pulsante «Guida» nell'albo), utile anche offline.
 - **[Demo online »](https://jit.protocollicreativi.it/albo-online)** — l'albo come lo vede il
   cittadino: elenco, filtri, scheda dell'atto e download dei documenti.
+- **[Scheda nel catalogo di Developers Italia »](https://catalogo-software.developers.italia.it/software/10d0cb98-d53e-4ece-88b2-a49b02b3ff10)** —
+  il componente è nel catalogo del software open source di Developers Italia, descritto dal
+  file [`publiccode.yml`](publiccode.yml) di questo repository.
 
 ## Cosa NON fa (e non finge di fare)
 
